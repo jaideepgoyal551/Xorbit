@@ -4,6 +4,19 @@ import './index.css'
 import App from './App.jsx'
 import SplashScreen from './components/SplashScreen'
 
+const CHUNK_RELOAD_KEY = 'xorbit_chunk_reload_at';
+const CHUNK_RELOAD_COOLDOWN = 30_000;
+
+window.addEventListener('vite:preloadError', event => {
+  event.preventDefault();
+
+  const lastReload = Number(sessionStorage.getItem(CHUNK_RELOAD_KEY) || 0);
+  if (Date.now() - lastReload < CHUNK_RELOAD_COOLDOWN) return;
+
+  sessionStorage.setItem(CHUNK_RELOAD_KEY, String(Date.now()));
+  window.location.reload();
+});
+
 const initTheme = () => {
   const savedTheme = localStorage.getItem('theme') || 'dark';
   const root = document.documentElement;
