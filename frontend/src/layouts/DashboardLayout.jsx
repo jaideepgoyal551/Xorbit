@@ -1,9 +1,10 @@
-﻿import React, { useState, useEffect } from 'react';
+﻿import React, { Suspense, useState, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Navbar from './Navbar';
+import LoadingSpinner from '../components/LoadingSpinner';
 import { useAuth } from '../context/AuthContext';
-import { motion } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
 
 const DashboardLayout = () => {
   const location = useLocation();
@@ -41,15 +42,17 @@ const DashboardLayout = () => {
         />
 
         <main className="dashboard-main flex-1 overflow-y-auto custom-scrollbar bg-[#05070d] p-3 sm:p-4 xl:p-5 transition-colors">
-          <motion.div
+          <Motion.div
             key={location.pathname}
             initial={{ opacity: 0, y: 5 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
             className="min-h-full"
           >
-            <Outlet />
-          </motion.div>
+            <Suspense fallback={<LoadingSpinner compact />}>
+              <Outlet />
+            </Suspense>
+          </Motion.div>
         </main>
       </div>
     </div>

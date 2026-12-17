@@ -371,18 +371,27 @@ const SheetsPage = () => {
   const [activeTab, setActiveTab] = useState('all');
   const [problemsData, setProblemsData] = useState(null);
   const [sheetsLoading, setSheetsLoading] = useState(true);
+  const [sheetsLoadError, setSheetsLoadError] = useState(false);
+  const [sheetsLoadAttempt, setSheetsLoadAttempt] = useState(0);
 
   // Lazy-load the heavy problem data
   useEffect(() => {
     let cancelled = false;
-    import('../data/sheetsData').then(mod => {
-      if (!cancelled) {
-        setProblemsData(mod);
-        setSheetsLoading(false);
-      }
-    });
+    setSheetsLoading(true);
+    setSheetsLoadError(false);
+    import('../data/sheetsData')
+      .then(mod => {
+        if (!cancelled) setProblemsData(mod);
+      })
+      .catch(error => {
+        console.error('Could not load DSA sheet data:', error);
+        if (!cancelled) setSheetsLoadError(true);
+      })
+      .finally(() => {
+        if (!cancelled) setSheetsLoading(false);
+      });
     return () => { cancelled = true; };
-  }, []);
+  }, [sheetsLoadAttempt]);
 
   const dsaSheets = useMemo(() => {
     if (!problemsData) return dsaSheetsMeta;
@@ -590,14 +599,27 @@ const SheetsPage = () => {
 
   if (loading || sheetsLoading) {
     return (
-      <div className="min-h-screen bg-white dark:bg-[#0d0d14] flex items-center justify-center transition-colors">
+      <div className="sheets-page min-h-screen bg-white dark:bg-[#0d0d14] flex items-center justify-center transition-colors">
         <div className="animate-spin rounded-full h-12 w-12 border-4 border-amber-500 border-t-transparent"></div>
       </div>
     );
   }
 
+  if (sheetsLoadError) {
+    return (
+      <div className="xorbit-page-error">
+        <div className="xorbit-page-error-icon"><BookOpen aria-hidden="true" /></div>
+        <h1>DSA sheets couldn't load</h1>
+        <p>Check your connection and try loading the problem lists again.</p>
+        <button type="button" onClick={() => setSheetsLoadAttempt(attempt => attempt + 1)}>
+          Try again
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-full bg-white dark:bg-[#0d0d14] text-gray-900 dark:text-white transition-colors">
+    <div className="sheets-page min-h-full bg-white dark:bg-[#0d0d14] text-gray-900 dark:text-white transition-colors">
       <div className="max-w-7xl mx-auto">
         {/* Notes Modal */}
         <NotesModal

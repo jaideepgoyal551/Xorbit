@@ -1,12 +1,19 @@
 import React from 'react';
+import { LoaderCircle } from 'lucide-react';
 
-const LoadingSpinner = () => {
+const LoadingSpinner = ({ compact = false }) => {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-[#0d0d14]">
-      <div className="text-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-amber-500 mx-auto mb-4"></div>
-        <p className="text-gray-900 dark:text-white text-lg">Loading...</p>
+    <div
+      className={`xorbit-loading-state ${compact ? 'xorbit-loading-state-compact' : ''}`}
+      role="status"
+      aria-live="polite"
+      aria-label="Loading page"
+    >
+      <div className="xorbit-loading-orbit">
+        <LoaderCircle aria-hidden="true" />
       </div>
+      <p>Loading workspace</p>
+      <span>Preparing your coding space</span>
     </div>
   );
 };

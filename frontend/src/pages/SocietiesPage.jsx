@@ -7,11 +7,12 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 import ProfileLink from '../components/ProfileLink';
-import { useAuth } from '../context/AuthContext';
+import { motion as Motion } from 'framer-motion';
 
 const SocietiesPage = ({ entityType = 'society' }) => {
-  const { user } = useAuth();
   const navigate = useNavigate();
+  const entityLabel = entityType === 'room' ? 'Room' : 'Society';
+  const entityPlural = entityType === 'room' ? 'Rooms' : 'Societies';
   const [tab, setTab] = useState('my'); // 'my' | 'explore'
   const [mySocieties, setMySocieties] = useState([]);
   const [exploreSocieties, setExploreSocieties] = useState([]);
@@ -104,8 +105,10 @@ const SocietiesPage = ({ entityType = 'society' }) => {
   };
 
   const SocietyCard = ({ society }) => (
-    <div
+    <Motion.div
       onClick={() => navigate(`/${entityType === 'room' ? 'rooms' : 'societies'}/${society._id}`)}
+      whileHover={{ y: -3 }}
+      transition={{ duration: 0.18, ease: 'easeOut' }}
       className="group bg-white dark:bg-[#1a1a2e] border border-gray-200 dark:border-gray-800/50 rounded-xl p-5 hover:border-amber-500/50 transition-all cursor-pointer hover:shadow-lg hover:shadow-amber-500/5"
     >
       <div className="flex items-start justify-between mb-3">
@@ -171,7 +174,7 @@ const SocietiesPage = ({ entityType = 'society' }) => {
           )}
         </div>
       )}
-    </div>
+    </Motion.div>
   );
 
   if (loading) {
@@ -183,9 +186,14 @@ const SocietiesPage = ({ entityType = 'society' }) => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-6">
+    <Motion.div
+      className="societies-page max-w-7xl mx-auto px-4 py-6"
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22, ease: 'easeOut' }}
+    >
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+      <div className="societies-page-header flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
             {entityType === 'room' ? <Hash className="w-6 h-6 text-amber-500" /> : <Building2 className="w-6 h-6 text-amber-500" />} {entityType === 'room' ? 'Rooms' : 'Societies'}
@@ -261,9 +269,16 @@ const SocietiesPage = ({ entityType = 'society' }) => {
       )}
 
       {/* Society Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {(tab === 'my' ? mySocieties : exploreSocieties).map(society => (
-          <SocietyCard key={society._id} society={society} />
+      <div className="societies-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {(tab === 'my' ? mySocieties : exploreSocieties).map((society, index) => (
+          <Motion.div
+            key={society._id}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2, delay: Math.min(index * 0.035, 0.2) }}
+          >
+            <SocietyCard society={society} />
+          </Motion.div>
         ))}
       </div>
 
@@ -271,11 +286,11 @@ const SocietiesPage = ({ entityType = 'society' }) => {
       {tab === 'my' && mySocieties.length === 0 && (
         <div className="text-center py-16">
           <Building2 className="w-16 h-16 text-gray-300 dark:text-gray-700 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">No societies yet</h3>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">Create your first society or join one with an invite code</p>
+          <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">No {entityPlural.toLowerCase()} yet</h3>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">Create your first {entityLabel.toLowerCase()} or join one with an invite code</p>
           <div className="flex justify-center gap-3">
             <button onClick={() => setShowCreateModal(true)} className="px-4 py-2 text-sm rounded-lg bg-amber-500 text-black font-medium hover:bg-amber-400 transition-colors">
-              Create Society
+              Create {entityLabel}
             </button>
             <button onClick={() => setTab('explore')} className="px-4 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#1a1a2e] transition-colors">
               Explore
@@ -287,8 +302,8 @@ const SocietiesPage = ({ entityType = 'society' }) => {
       {tab === 'explore' && exploreSocieties.length === 0 && (
         <div className="text-center py-16">
           <Search className="w-16 h-16 text-gray-300 dark:text-gray-700 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">No societies found</h3>
-          <p className="text-sm text-gray-500 dark:text-gray-400">Try a different search or create a new society</p>
+          <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">No {entityPlural.toLowerCase()} found</h3>
+          <p className="text-sm text-gray-500 dark:text-gray-400">Try a different search or create a new {entityLabel.toLowerCase()}</p>
         </div>
       )}
 
@@ -297,7 +312,7 @@ const SocietiesPage = ({ entityType = 'society' }) => {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setShowCreateModal(false)}>
           <div className="bg-white dark:bg-[#1a1a2e] rounded-2xl w-full max-w-md p-6 shadow-2xl" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-5">
-              <h2 className="text-lg font-bold text-gray-900 dark:text-white">Create Society</h2>
+              <h2 className="text-lg font-bold text-gray-900 dark:text-white">Create {entityLabel}</h2>
               <button onClick={() => setShowCreateModal(false)} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
                 <X className="w-5 h-5" />
               </button>
@@ -320,7 +335,7 @@ const SocietiesPage = ({ entityType = 'society' }) => {
                   onChange={e => setCreateForm(f => ({ ...f, description: e.target.value }))}
                   rows={3}
                   className="w-full px-3 py-2.5 bg-gray-50 dark:bg-[#111118] border border-gray-200 dark:border-gray-800 rounded-lg text-sm text-gray-900 dark:text-white resize-none"
-                  placeholder="What is this society about?"
+                  placeholder={`What is this ${entityLabel.toLowerCase()} about?`}
                 />
               </div>
               <div>
@@ -341,7 +356,7 @@ const SocietiesPage = ({ entityType = 'society' }) => {
                   className="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-amber-500 focus:ring-amber-500"
                 />
                 <span className="text-sm text-gray-700 dark:text-gray-300 flex items-center gap-1">
-                  <Lock className="w-3.5 h-3.5" /> Private Society (invite-only)
+                  <Lock className="w-3.5 h-3.5" /> Private {entityLabel} (invite-only)
                 </span>
               </label>
               {createError && <p className="text-sm text-red-500">{createError}</p>}
@@ -351,7 +366,7 @@ const SocietiesPage = ({ entityType = 'society' }) => {
                 className="w-full py-2.5 bg-amber-500 text-black font-medium rounded-lg hover:bg-amber-400 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {createLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
-                Create Society
+                Create {entityLabel}
               </button>
             </form>
           </div>
@@ -363,7 +378,7 @@ const SocietiesPage = ({ entityType = 'society' }) => {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setShowJoinModal(false)}>
           <div className="bg-white dark:bg-[#1a1a2e] rounded-2xl w-full max-w-md p-6 shadow-2xl" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-5">
-              <h2 className="text-lg font-bold text-gray-900 dark:text-white">Join Society</h2>
+              <h2 className="text-lg font-bold text-gray-900 dark:text-white">Join {entityLabel}</h2>
               <button onClick={() => setShowJoinModal(false)} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
                 <X className="w-5 h-5" />
               </button>
@@ -415,7 +430,7 @@ const SocietiesPage = ({ entityType = 'society' }) => {
                   <div className="text-xs text-amber-600 dark:text-amber-400">
                     <p className="font-medium">You'll join as a <span className="font-bold">Member</span></p>
                     <p className="text-amber-600/80 dark:text-amber-400/80 mt-0.5">
-                      Only the society creator has Super Admin privileges
+                      Only the {entityLabel.toLowerCase()} creator has admin privileges
                     </p>
                   </div>
                 </div>
@@ -440,7 +455,7 @@ const SocietiesPage = ({ entityType = 'society' }) => {
                 ) : (
                   <>
                     <ArrowRight className="w-4 h-4" />
-                    Join Society
+                    Join {entityLabel}
                   </>
                 )}
               </button>
@@ -448,7 +463,7 @@ const SocietiesPage = ({ entityType = 'society' }) => {
           </div>
         </div>
       )}
-    </div>
+    </Motion.div>
   );
 };
 

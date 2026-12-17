@@ -1,4 +1,6 @@
 import React from 'react';
+import { AlertTriangle, ArrowLeft, RefreshCw } from 'lucide-react';
+import { motion as Motion } from 'framer-motion';
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -17,24 +19,29 @@ class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{ padding: '2rem', textAlign: 'center', fontFamily: 'sans-serif' }}>
-          <h2 style={{ color: '#ef4444' }}>Oops! Something went wrong getting this page.</h2>
-          <p style={{ color: '#6b7280', margin: '1rem 0' }}>
-            A chunk failed to load or an unexpected error occurred.
-          </p>
-          <button 
-            onClick={() => window.location.reload()}
-            style={{ padding: '0.5rem 1rem', background: '#3b82f6', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-          >
-            Refresh Application
-          </button>
-          <details style={{ marginTop: '2rem', textAlign: 'left', background: '#f3f4f6', padding: '1rem', borderRadius: '4px' }}>
-            <summary style={{ cursor: 'pointer', fontWeight: 'bold' }}>Error Details</summary>
-            <pre style={{ marginTop: '1rem', overflowX: 'auto', fontSize: '0.875rem' }}>
-              {this.state.error?.toString()}
-            </pre>
-          </details>
-        </div>
+        <Motion.main
+          className="app-error-boundary"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2, ease: 'easeOut' }}
+        >
+          <div className="app-error-card">
+            <div className="app-error-icon"><AlertTriangle aria-hidden="true" /></div>
+            <span className="app-error-eyebrow">WORKSPACE RECOVERY</span>
+            <h1>This page couldn't load</h1>
+            <p>{this.state.error?.message || 'Something interrupted this screen. Try refreshing, or return to your dashboard.'}</p>
+            <div className="app-error-actions">
+              <button type="button" onClick={() => window.location.reload()}>
+                <RefreshCw aria-hidden="true" /> Refresh page
+              </button>
+              <a href="/dashboard"><ArrowLeft aria-hidden="true" /> Back to dashboard</a>
+            </div>
+            <details>
+              <summary>Error details</summary>
+              <pre>{this.state.error?.stack || this.state.error?.toString()}</pre>
+            </details>
+          </div>
+        </Motion.main>
       );
     }
     return this.props.children;

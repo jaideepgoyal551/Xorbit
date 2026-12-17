@@ -7,7 +7,6 @@ import {
   Trophy,
   BookOpen,
   Zap,
-  PlusCircle,
   FileCode2,
   UserPen,
   LogOut,
@@ -24,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Logo from '../components/common/Logo';
+import { AnimatePresence, motion as Motion } from 'framer-motion';
 
 const sections = [
   {
@@ -106,6 +106,7 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
       to={item.to}
       end={item.to === '/contests'} // Only match exact path for /contests to avoid conflict with /contests/admin
       onClick={() => window.innerWidth < 1024 && onClose()}
+      title={item.label}
       className={({ isActive }) => `
         flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all duration-200
         ${isActive 
@@ -182,13 +183,24 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
             {sections.map((section) => (
               <div key={section.id} className={`sidebar-nav-section sidebar-section-${section.id} mb-1`}>
                 <SectionHeader section={section} />
-                {expandedSections[section.id] && (
-                  <div className="sidebar-nav-items space-y-0.5 ml-1">
-                    {section.items.map(item => (
-                      <NavItem key={item.to} item={item} />
-                    ))}
-                  </div>
-                )}
+                <AnimatePresence initial={false}>
+                  {expandedSections[section.id] && (
+                    <Motion.div
+                      key={`${section.id}-items`}
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.18, ease: 'easeOut' }}
+                      className="overflow-hidden"
+                    >
+                      <div className="sidebar-nav-items space-y-0.5 ml-1">
+                        {section.items.map(item => (
+                          <NavItem key={item.to} item={item} />
+                        ))}
+                      </div>
+                    </Motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             ))}
           </nav>
