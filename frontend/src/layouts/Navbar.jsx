@@ -1,6 +1,6 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Menu, LogOut, Settings, User, Search } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
+import { Menu, LogOut, Settings, User, Search, Plus, Command, X } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import UserAvatar from '../components/UserAvatar';
 import { useTheme } from '../hooks/useCustomHooks';
 import NotificationBell from '../components/common/NotificationBell';
@@ -8,10 +8,40 @@ import NotificationBell from '../components/common/NotificationBell';
 const Navbar = React.memo(({ user, onMenuClick, onLogout }) => {
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const location = useLocation();
   
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   
   const profileRef = useRef(null);
+  const searchRef = useRef(null);
+
+  const commands = useMemo(() => [
+    { label: 'Overview', detail: 'Your dashboard', to: '/dashboard' },
+    { label: 'Coding Profiles', detail: 'Connected platforms', to: '/platforms' },
+    { label: 'Contests', detail: 'Browse competitions', to: '/contests' },
+    { label: 'DSA Sheets', detail: 'Practice plans', to: '/sheets' },
+    { label: 'DSA Pattern Guide', detail: 'Learning topics', to: '/dsa-guide' },
+    { label: 'Daily Challenge', detail: 'Solve today', to: '/daily-challenge' },
+    { label: 'Leaderboard', detail: 'Global rankings', to: '/leaderboard' },
+    { label: 'Society Rooms', detail: 'Community', to: '/societies' },
+    { label: 'AI Interview', detail: 'Practice interview', to: '/ai-interview' },
+    { label: 'AI Voice Interview', detail: 'Voice practice', to: '/ai-voice-interview' },
+    { label: 'Settings', detail: 'Account preferences', to: '/settings' },
+  ], []);
+
+  const breadcrumbs = useMemo(() => {
+    const parts = location.pathname.split('/').filter(Boolean);
+    if (!parts.length) return ['Xorbit', 'Overview'];
+    const label = commands.find(item => item.to === location.pathname)?.label
+      || parts[parts.length - 1].replace(/-/g, ' ').replace(/\b\w/g, char => char.toUpper());
+    return ['Xorbit', label];
+  }, [location.pathname, commands]);
+
+  const filteredCommands = commands.filter(item =>
+    `${item.label} ${item.detail}`.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   // Close dropdowns when clicking outside
   useEffect(() => {
@@ -25,6 +55,25 @@ const Navbar = React.memo(({ user, onMenuClick, onLogout }) => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setCommandOpen(true);
+        setTimeout(() => searchRef.current?.focus(), 50);
+      }
+      if (event.key === 'Escape') setCommandOpen(false);
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const runCommand = (to) => {
+    navigate(to);
+    setCommandOpen(false);
+    setSearchQuery('');
+  };
+
   return (
     <nav className="dashboard-topbar sticky top-0 z-30 transition-colors">
       <div className="flex min-h-[58px] items-center justify-between gap-4 px-3 py-2.5 sm:px-6">
@@ -37,20 +86,36 @@ const Navbar = React.memo(({ user, onMenuClick, onLogout }) => {
           >
             <Menu className="w-6 h-6" />
           </button>
-          <div className="dashboard-search hidden max-w-[480px] flex-1 items-center gap-2.5 md:flex">
-            <Search className="h-4 w-4 shrink-0 text-gray-500" />
-            <input
-              type="search"
-              aria-label="Search Xorbits"
-              placeholder="Search problems, contests, users, or topics..."
-              className="min-w-0 flex-1 bg-transparent text-xs text-gray-200 outline-none placeholder:text-gray-500"
-            />
-            <kbd className="rounded border border-white/10 px-1.5 py-0.5 text-[10px] text-gray-500">Ctrl K</kbd>
+          <div className="dashboard-breadcrumbs hidden items-center gap-2 text-xs md:flex">
+            {breadcrumbs.map((part, index) => (
+              <React.Fragment key={`${part}-${index}`}>
+                {index > 0 && <span className="text-[#3f3f46]">/</span>}
+                <span className={index === breadcrumbs.length - 1 ? 'text-[#e4e4e7]' : 'text-[#71717a]'}>{part}</span>
+              </React.Fragment>
+            ))}
           </div>
+          <button
+            type="button"
+            onClick={() => setCommandOpen(true)}
+            className="dashboard-search hidden max-w-[480px] flex-1 items-center gap-2.5 md:flex"
+          >
+            <Search className="h-4 w-4 shrink-0 text-gray-500" />
+            <span className="min-w-0 flex-1 text-left text-xs text-[#71717a]">Search...</span>
+            <kbd className="rounded border border-white/10 px-1.5 py-0.5 text-[10px] text-gray-500">Ctrl K</kbd>
+          </button>
         </div>
 
         {/* Right Section */}
         <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={() => navigate('/contests')}
+            className="dashboard-quick-action hidden items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold sm:flex"
+            title="Quick action"
+          >
+            <Plus className="h-4 w-4" />
+            Quick action
+          </button>
           {/* Theme Toggle */}
           <button
             onClick={toggleTheme}
@@ -118,6 +183,35 @@ const Navbar = React.memo(({ user, onMenuClick, onLogout }) => {
           </div>
         </div>
       </div>
+      {commandOpen && (
+        <div className="dashboard-command-backdrop" role="presentation" onMouseDown={() => setCommandOpen(false)}>
+          <div className="dashboard-command-palette" role="dialog" aria-modal="true" aria-label="Command palette" onMouseDown={event => event.stopPropagation()}>
+            <div className="dashboard-command-input">
+              <Search className="h-4 w-4" />
+              <input
+                ref={searchRef}
+                value={searchQuery}
+                onChange={event => setSearchQuery(event.target.value)}
+                onKeyDown={event => {
+                  if (event.key === 'Enter' && filteredCommands[0]) runCommand(filteredCommands[0].to);
+                }}
+                placeholder="Search pages..."
+                aria-label="Search pages"
+              />
+              <button type="button" onClick={() => setCommandOpen(false)} aria-label="Close command palette"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="dashboard-command-results">
+              {filteredCommands.length ? filteredCommands.map(item => (
+                <button key={item.to} type="button" onClick={() => runCommand(item.to)}>
+                  <span><Command className="h-4 w-4" /></span>
+                  <div><strong>{item.label}</strong><small>{item.detail}</small></div>
+                  <kbd>Enter</kbd>
+                </button>
+              )) : <div className="dashboard-command-empty">No matching pages</div>}
+            </div>
+          </div>
+        </div>
+      )}
     </nav>
   );
 });

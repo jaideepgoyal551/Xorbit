@@ -27,36 +27,25 @@ import Logo from '../components/common/Logo';
 
 const sections = [
   {
-    id: 'workspace',
-    label: 'WORKSPACE',
+    id: 'main',
+    label: 'MAIN',
     icon: Home,
     items: [
       { to: '/dashboard', icon: LayoutDashboard, label: 'Overview' },
-      { to: '/platforms', icon: Code2, label: 'Platforms' },
+      { to: '/platforms', icon: Code2, label: 'Coding Profiles' },
+      { to: '/contests', icon: Swords, label: 'Contests' },
+      { to: '/problem-set', icon: FileCode2, label: 'Problems' },
+      { to: '/leaderboard', icon: Trophy, label: 'Leaderboard' },
     ]
   },
   {
-    id: 'learn',
-    label: 'LEARN',
+    id: 'practice',
+    label: 'PRACTICE',
     icon: GraduationCap,
     items: [
-      { to: '/sheets', icon: BookOpen, label: 'DSA Sheets' },
-      { to: '/dsa-guide', icon: BookOpen, label: 'DSA Pattern Guide' },
-      { to: '/ai-interview', icon: BrainCircuit, label: 'Interview Practice' },
-      { to: '/ai-voice-interview', icon: Mic, label: 'AI Voice Interview' },
+      { to: '/sheets', icon: BookOpen, label: 'Topic Challenges' },
       { to: '/daily-challenge', icon: Zap, label: 'Daily Challenge' },
-      { to: '/problem-set', icon: FileCode2, label: 'Problem Set' },
-    ]
-  },
-  {
-    id: 'compete',
-    label: 'COMPETE',
-    icon: Swords,
-    items: [
-      { to: '/contests', icon: Swords, label: 'Contests' },
-      { to: '/contests/battle', icon: Zap, label: 'Battle Arena' },
-      { to: '/leaderboard', icon: Trophy, label: 'Leaderboard' },
-      { to: '/contests/admin', icon: PlusCircle, label: 'Host Contest' },
+      { to: '/dsa-guide', icon: Compass, label: 'Difficulty Levels' },
     ]
   },
   {
@@ -67,15 +56,25 @@ const sections = [
       { to: '/societies', icon: Building2, label: 'Societies' },
       { to: '/rooms', icon: Users, label: 'Rooms' },
     ]
+  },
+  {
+    id: 'tools',
+    label: 'TOOLS',
+    icon: BrainCircuit,
+    items: [
+      { to: '/ai-interview', icon: BrainCircuit, label: 'AI Interview' },
+      { to: '/ai-voice-interview', icon: Mic, label: 'AI Voice Interview' },
+      { to: '/settings', icon: UserPen, label: 'Settings' },
+    ]
   }
 ];
 
 const Sidebar = ({ isOpen, onClose, onToggle }) => {
   const [expandedSections, setExpandedSections] = useState({
-    workspace: true,
-    learn: true,
-    compete: false,
-    community: false
+    main: true,
+    practice: true,
+    community: false,
+    tools: false
   });
   const { logout } = useAuth();
   const navigate = useNavigate();
@@ -151,7 +150,7 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
           transition-all duration-300 ease-in-out flex-shrink-0 overflow-hidden
           ${isOpen ? 'w-60 translate-x-0 border-r border-gray-200 dark:border-gray-800/50' : 'w-60 -translate-x-full border-r-0'}
           lg:relative lg:translate-x-0
-          ${isOpen ? 'lg:w-60 lg:border-r lg:border-gray-200 lg:dark:border-gray-800/50' : 'lg:w-0 lg:border-r-0'}
+          ${isOpen ? 'lg:w-60 lg:border-r lg:border-gray-200 lg:dark:border-gray-800/50' : 'lg:w-16 lg:border-r lg:border-gray-200 lg:dark:border-gray-800/50'}
         `}
       >
         <div className="flex flex-col h-full w-60">
