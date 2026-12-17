@@ -54,7 +54,7 @@ const SocietiesPage = ({ entityType = 'society' }) => {
       setLoading(false);
     };
     load();
-  }, []);
+  }, [loadMySocieties, loadExploreSocieties]);
 
   useEffect(() => {
     if (tab === 'explore') {
@@ -64,7 +64,7 @@ const SocietiesPage = ({ entityType = 'society' }) => {
       }, 300);
       return () => clearTimeout(searchTimerRef.current);
     }
-  }, [search, sort, tab]);
+  }, [search, sort, tab, loadExploreSocieties]);
 
   const handleCreate = async (e) => {
     e.preventDefault();

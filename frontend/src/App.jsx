@@ -10,6 +10,7 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import OAuthSuccess from './pages/OAuthSuccess';
 import DashboardLayout from './layouts/DashboardLayout';
+import { MotionConfig } from 'framer-motion';
 import { Analytics } from "@vercel/analytics/react";
 
 // Lazy loading all massive views
@@ -43,6 +44,7 @@ const HostContestComingSoon = lazy(() => import('./pages/ComingSoonPage').then(m
 
 function App() {
   return (
+    <MotionConfig reducedMotion="user">
     <ErrorBoundary>
     <AuthProvider>
       <SocketProvider>
@@ -113,6 +115,7 @@ function App() {
       </SocketProvider>
     </AuthProvider>
     </ErrorBoundary>
+    </MotionConfig>
   );
 }
 

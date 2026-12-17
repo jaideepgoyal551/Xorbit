@@ -35,7 +35,7 @@ const Navbar = React.memo(({ user, onMenuClick, onLogout }) => {
     const parts = location.pathname.split('/').filter(Boolean);
     if (!parts.length) return ['Xorbit', 'Overview'];
     const label = commands.find(item => item.to === location.pathname)?.label
-      || parts[parts.length - 1].replace(/-/g, ' ').replace(/\b\w/g, char => char.toUpper());
+      || parts[parts.length - 1].replace(/-/g, ' ').replace(/\b\w/g, char => char.toUpperCase());
     return ['Xorbit', label];
   }, [location.pathname, commands]);
 

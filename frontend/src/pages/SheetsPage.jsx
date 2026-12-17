@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import { motion as Motion } from 'framer-motion';
 
 // Popular DSA Sheets Metadata (lightweight, no problem data)
 const dsaSheetsMeta = [
@@ -704,9 +705,13 @@ const SheetsPage = () => {
             {filteredSheets.map(sheet => {
               const prog = getSheetProgress(sheet);
               return (
-                <div
+                <Motion.div
                   key={sheet.id}
                   onClick={() => setSelectedSheet(sheet)}
+                  whileHover={{ y: -3 }}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2, ease: 'easeOut' }}
                   className="bg-white dark:bg-[#16161f] rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden cursor-pointer hover:border-gray-300 dark:hover:border-gray-600 transition-all group transition-colors"
                 >
                   <div className={`h-2 bg-gradient-to-r ${sheet.color}`}></div>
@@ -718,7 +723,7 @@ const SheetsPage = () => {
                         <h3 className="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-amber-500 transition-colors">
                           {sheet.name}
                         </h3>
-                            <p className="text-sm text-gray-600 dark:text-gray-400">by {sheet.author}</p>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">by {sheet.author}</p>
                       </div>
                       <CircularProgress 
                         completed={prog.solved} 
@@ -754,7 +759,7 @@ const SheetsPage = () => {
                       View Sheet <ChevronRight className="w-4 h-4" />
                     </button>
                   </div>
-                </div>
+                </Motion.div>
               );
             })}
           </div>
